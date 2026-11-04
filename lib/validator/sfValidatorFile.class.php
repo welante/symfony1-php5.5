@@ -75,7 +75,7 @@ class sfValidatorFile extends sfValidatorBase
     $this->addOption('validated_file_class', 'sfValidatedFile');
     $this->addOption('path', null);
 
-    $this->addMessage('max_size', 'File is too large (maximum is %max_size% kilobytes).');
+    $this->addMessage('max_size', 'File is too large (maximum is %max_size% bytes).');
     $this->addMessage('mime_types', 'Invalid mime type (%mime_type%).');
     $this->addMessage('partial', 'The uploaded file was only partially uploaded.');
     $this->addMessage('no_tmp_dir', 'Missing a temporary folder.');
@@ -131,7 +131,7 @@ class sfValidatorFile extends sfValidatorBase
         {
           $max = min($max, $this->getOption('max_size'));
         }
-        throw new sfValidatorError($this, 'max_size', array('max_size' => round($max / 1024, 0), 'size' => (int) $value['size']));
+        throw new sfValidatorError($this, 'max_size', array('max_size' => $max, 'size' => (int) $value['size']));
       case UPLOAD_ERR_FORM_SIZE:
         throw new sfValidatorError($this, 'max_size', array('max_size' => 0, 'size' => (int) $value['size']));
       case UPLOAD_ERR_PARTIAL:
@@ -147,7 +147,7 @@ class sfValidatorFile extends sfValidatorBase
     // check file size
     if ($this->hasOption('max_size') && $this->getOption('max_size') < (int) $value['size'])
     {
-      throw new sfValidatorError($this, 'max_size', array('max_size' => round($this->getOption('max_size') / 1024, 0), 'size' => (int) $value['size']));
+      throw new sfValidatorError($this, 'max_size', array('max_size' => $this->getOption('max_size'), 'size' => (int) $value['size']));
     }
 
     $mimeType = $this->getMimeType((string) $value['tmp_name'], (string) $value['type']);
@@ -254,10 +254,8 @@ class sfValidatorFile extends sfValidatorBase
   {
     ob_start();
     // need to use --mime instead of -i. see #6641
-    // "--" stops option parsing; prefix ./ if path starts with "-"
-    $cmd = 'file -b --mime -- %s 2>/dev/null';
-    $file = (0 === strpos($file, '-') ? './' : '').$file;
-    passthru(sprintf($cmd, escapeshellarg($file)), $return);
+    // "--" stops option parsing so paths that start with "-" are not treated as options
+    passthru(sprintf('file -b --mime -- %s 2>/dev/null', escapeshellarg($file)), $return);
     if ($return > 0)
     {
       ob_end_clean();
