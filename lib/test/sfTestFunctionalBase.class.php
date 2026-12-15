@@ -35,7 +35,7 @@ abstract class sfTestFunctionalBase
    * @param sfBrowserBase $browser A sfBrowserBase instance
    * @param lime_test     $lime    A lime instance
    */
-  public function __construct(sfBrowserBase $browser, lime_test $lime = null, $testers = array())
+  public function __construct(sfBrowserBase $browser, ?lime_test $lime = null, $testers = array())
   {
     $this->browser = $browser;
 
@@ -460,10 +460,6 @@ abstract class sfTestFunctionalBase
         break;
       case E_NOTICE:
         $msg = sprintf($msg, 'notice');
-        throw new RuntimeException($msg);
-        break;
-      case E_STRICT:
-        $msg = sprintf($msg, 'strict');
         throw new RuntimeException($msg);
         break;
       case E_RECOVERABLE_ERROR:
